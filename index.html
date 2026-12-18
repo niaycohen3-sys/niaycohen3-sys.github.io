@@ -127,12 +127,23 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;color:var(--muted);fon
 .exam-ans{border:2px dashed #b48ce8;background:#faf6ff;border-radius:var(--radius);padding:14px 16px;margin-bottom:20px}
 .exam-ans h4{margin:0 0 10px;font-size:15.5px}
 .exam-ans img{width:100%;border-radius:10px;margin-bottom:10px;background:#fff;cursor:zoom-in}
+.sim-body{padding:14px 18px 16px;font-size:16px;line-height:1.75}
+.sim-body p{margin:0 0 9px}
+.sim-flex{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.sim-flex .sim-body{flex:1 1 430px}
+.sim-diagram{width:300px;max-width:92vw;height:auto;margin:10px auto;font:700 17px Heebo,Arial,sans-serif;fill:var(--ink)}
+.sim-why{font-size:13.5px;color:var(--muted);background:var(--blue-soft);border-radius:9px;padding:7px 11px}
+.sim-ans{margin-top:-8px}
+.math{font-family:'Times New Roman',serif;font-size:1.06em;white-space:nowrap}
+.frac{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;margin:0 .14em;font-size:.9em;line-height:1.18}
+.frac>span:first-child{border-bottom:1.4px solid currentColor;padding:0 .28em}
+.frac>span:last-child{padding:0 .28em}
 @media print{
   header.hero,.toolbar,footer,.exam-controls,.lb,.exam-ans{display:none!important}
   body{background:#fff}
   main{padding:0}
   section.topic{display:none!important}
-  section#examSection{display:block!important}
+  section#examSection,section#simSection{display:block!important}
   .exam-q{box-shadow:none;break-inside:avoid}
 }
 </style>
@@ -166,6 +177,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;color:var(--muted);fon
       <button class="tab" data-topic="tri">〰️ חקירת פונקציית טריגונומטרית</button>
       <button class="tab" data-topic="sheet">🗂️ דף החזרה</button>
       <button class="tab" data-topic="exam">📝 צור מבחן</button>
+      <button class="tab" data-topic="sim">🧪 סימולציה 2012–2014</button>
     </div>
     <div class="controls">
       <label class="search">🔎 <input id="q" type="search" placeholder="חיפוש מהיר: מספר שאלה, עמוד, נושא, ׳משיק׳, ׳מקבילית׳…"></label>
@@ -305,6 +317,7 @@ function topicHTML(topic){
 function render(){
   let html = "";
   if(curTopic === "exam"){ html = examHTML(); }
+  else if(curTopic === "sim"){ html = simHTML(); }
   else{
     if(curTopic === "all" || curTopic === "sheet") html += sheetHTML();
     for(const t of ["geo","ext","tri"]) if(curTopic === "all" || curTopic === t) html += topicHTML(t);
@@ -333,7 +346,7 @@ function applyFilters(){
   const q = query.trim();
   let anyVisible = false;
   document.querySelectorAll("section.topic").forEach(sec => {
-    if(sec.getAttribute("data-section") === "exam"){ sec.classList.remove("hidden"); anyVisible = true; return; }
+    if(sec.getAttribute("data-section") === "exam" || sec.getAttribute("data-section") === "sim"){ sec.classList.remove("hidden"); anyVisible = true; return; }
     let secVisible = false;
     sec.querySelectorAll("[data-check],[data-card]").forEach(el => {
       const book = el.getAttribute("data-book");
@@ -424,6 +437,90 @@ document.addEventListener("click", e => {
   else if(act === "timerReset"){ examState.sec = 0; const d = document.getElementById("timerDisp"); if(d) d.textContent = fmtTime(0); }
   else if(act === "answers"){ examState.showAns = !examState.showAns; render(); }
   else if(act === "print"){ window.print(); }
+});
+
+
+/* ---------- Fixed simulation 2012-2014 ---------- */
+const simState = { showAns: false };
+function simHTML(){
+  const ans = (body) => simState.showAns ? `<div class="exam-ans sim-ans"><h4>✔️ תשובות סופיות — לבדיקה רק אחרי שפתרת</h4><div class="sim-body">${body}</div></div>` : "";
+  return `<section class="topic" data-section="sim" id="simSection">
+    <div class="topic-head"><span class="ic">🧪</span><h2>מבחן סימולציה נוסף — שאלות בגרות 2012–2014</h2></div>
+    <p class="topic-sub">שלוש שאלות בגרות אמיתיות משאלון 806, כל אחת מקבילה לשאלה מהסימולציה שהעלית: טריגונומטריה במישור עם מעגל וזווית α, קטע אנכי מקסימלי בין שני גרפים טריגונומטריים, וחקירת פונקציית שורש עם פרמטר. כל שאלה היא שליש מהמבחן. זמן מומלץ לתרגול: כ־100 דקות.</p>
+    <div class="exam-controls">
+      <span class="timer" id="timerDisp">${fmtTime(examState.sec)}</span>
+      <button class="ghost-btn" data-exam="timer">${examState.running ? "⏸ עצור שעון" : "▶ הפעל שעון"}</button>
+      <button class="ghost-btn" data-exam="timerReset">↺ אפס שעון</button>
+      <button class="ghost-btn ${simState.showAns ? "active" : ""}" data-sim="answers">${simState.showAns ? "🙈 הסתר תשובות" : "✔️ הצג תשובות סופיות"}</button>
+      <button class="ghost-btn" data-exam="print">🖨️ הדפס את הסימולציה</button>
+    </div>
+
+    <div class="exam-q">
+      <div class="qhead"><span class="qnum">שאלה 1</span><h4>📐 טריגונומטריה במישור — מעגל, קוטר ויחס באמצעות α</h4><span class="badge yg">קיץ 2013 · מועד ב׳ · שאלון 806 · שאלה 6 במקור</span></div>
+      <div class="sim-flex">
+        <div class="sim-body">
+          <p>נתון טרפז שווה־שוקיים <span class="math" dir="ltr">ABCD</span> שבו <span class="math" dir="ltr">AD = BC</span>.</p>
+          <p>השוק <span class="math" dir="ltr">AD</span> היא קוטר במעגל שמרכזו <span class="math" dir="ltr">O</span>. השוק <span class="math" dir="ltr">BC</span> משיקה למעגל בנקודה <span class="math" dir="ltr">F</span>. המעגל חותך את הבסיס <span class="math" dir="ltr">DC</span> בנקודה <span class="math" dir="ltr">E</span> (ראה ציור).</p>
+          <p>נתון: <span class="math" dir="ltr">∠BCD = α</span>.</p>
+          <p><b>א.</b> הבע באמצעות <span class="math" dir="ltr">α</span> את גודל הזווית <span class="math" dir="ltr">∠FOD</span>.</p>
+          <p><b>ב. (1)</b> הבע באמצעות <span class="math" dir="ltr">α</span> את גודל הזווית <span class="math" dir="ltr">∠ODF</span>.</p>
+          <p><b>&nbsp;&nbsp;&nbsp;(2)</b> הבע באמצעות <span class="math" dir="ltr">α</span> את היחס <span class="math" dir="ltr"><span class="frac"><span>DE</span><span>DC</span></span></span>.</p>
+          <p class="sim-why">למה היא דומה לשאלה 1 שלך: מעגל עם קוטר, זווית α נתונה, וביטוי של זוויות ויחס אורכים באמצעות α.</p>
+        </div>
+        <svg class="sim-diagram" viewBox="0 0 285 265" role="img" aria-label="ציור הטרפז והמעגל">
+          <circle cx="79" cy="135" r="105" fill="none" stroke="#16213a" stroke-width="2"/>
+          <polygon points="124,40 151,40 240,230 35,230" fill="none" stroke="#16213a" stroke-width="2"/>
+          <line x1="79" y1="135" x2="175" y2="90" stroke="#16213a" stroke-width="1.6"/>
+          <circle cx="79" cy="135" r="3" fill="#16213a"/>
+          <text x="116" y="30">A</text><text x="154" y="30">B</text><text x="246" y="238">C</text>
+          <text x="18" y="238">D</text><text x="118" y="252">E</text><text x="180" y="84">F</text><text x="60" y="132">O</text>
+        </svg>
+      </div>
+    </div>
+    ${ans(`<p><b>א.</b> <span class="math" dir="ltr">∠FOD = 270° − 2α</span></p>
+           <p><b>ב. (1)</b> <span class="math" dir="ltr">∠ODF = α − 45°</span></p>
+           <p><b>&nbsp;&nbsp;&nbsp;(2)</b> <span class="math" dir="ltr"><span class="frac"><span>DE</span><span>DC</span></span> = <span class="frac"><span>sin 2α</span><span>1 + sin 2α</span></span></span></p>`)}
+
+    <div class="exam-q">
+      <div class="qhead"><span class="qnum">שאלה 2</span><h4>〰️ קטע אנכי מקסימלי בין שני גרפים טריגונומטריים</h4><span class="badge yg">קיץ 2013 · מועד א׳ · שאלון 806 · שאלה 7 במקור</span></div>
+      <div class="sim-body">
+        <p>נתונה הפונקציה <span class="math" dir="ltr">g(x) = sin(<span class="frac"><span>2π</span><span>3</span></span> − x)</span> בתחום <span class="math" dir="ltr">0 ≤ x ≤ <span class="frac"><span>7π</span><span>3</span></span></span>.</p>
+        <p><b>א.</b> מצא את נקודות החיתוך של גרף הפונקציה <span class="math" dir="ltr">g(x)</span> עם הצירים.</p>
+        <p><b>ב.</b> מצא את השיעורים של נקודות החיתוך של גרף הפונקציה <span class="math" dir="ltr">g(x)</span> עם גרף הפונקציה <span class="math" dir="ltr">f(x) = sin x</span>.</p>
+        <p><b>ג.</b> הנקודה <span class="math" dir="ltr">A</span> נמצאת על גרף הפונקציה <span class="math" dir="ltr">g(x)</span> והנקודה <span class="math" dir="ltr">B</span> נמצאת על גרף הפונקציה <span class="math" dir="ltr">f(x)</span> כך שהקטע <span class="math" dir="ltr">AB</span> מקביל לציר ה־<span class="math" dir="ltr">y</span>.</p>
+        <p><b>&nbsp;&nbsp;&nbsp;(1)</b> מצא את האורך המקסימלי של הקטע <span class="math" dir="ltr">AB</span>.</p>
+        <p><b>&nbsp;&nbsp;&nbsp;(2)</b> כמה קטעים כמו <span class="math" dir="ltr">AB</span> שאורכם מקסימלי מתקבלים בתחום הנתון? נמק.</p>
+        <p class="sim-why">למה היא דומה לשאלה 2 שלך: שתי פונקציות טריגונומטריות, נקודות חיתוך, ואורך מקסימלי של קטע אנכי ביניהן.</p>
+      </div>
+    </div>
+    ${ans(`<p><b>א.</b> <span class="math" dir="ltr">(0, <span class="frac"><span>√3</span><span>2</span></span>), (<span class="frac"><span>2π</span><span>3</span></span>, 0), (<span class="frac"><span>5π</span><span>3</span></span>, 0)</span></p>
+           <p><b>ב.</b> <span class="math" dir="ltr">(<span class="frac"><span>π</span><span>3</span></span>, <span class="frac"><span>√3</span><span>2</span></span>), (<span class="frac"><span>4π</span><span>3</span></span>, −<span class="frac"><span>√3</span><span>2</span></span>), (<span class="frac"><span>7π</span><span>3</span></span>, <span class="frac"><span>√3</span><span>2</span></span>)</span></p>
+           <p><b>ג. (1)</b> האורך המקסימלי הוא <span class="math" dir="ltr">1</span> (מתקבל ב־<span class="math" dir="ltr">x = <span class="frac"><span>5π</span><span>6</span></span></span> וב־<span class="math" dir="ltr">x = <span class="frac"><span>11π</span><span>6</span></span></span>).</p>
+           <p><b>&nbsp;&nbsp;&nbsp;(2)</b> שני קטעים.</p>`)}
+
+    <div class="exam-q">
+      <div class="qhead"><span class="qnum">שאלה 3</span><h4>📈 חקירת פונקציית שורש עם פרמטר</h4><span class="badge yg">קיץ 2014 · מועד א׳ · שאלון 806 · שאלה 7 במקור</span></div>
+      <div class="sim-body">
+        <p>נתונה הפונקציה <span class="math" dir="ltr">f(x) = √(ax² + 9)</span>. <span class="math" dir="ltr">a</span> הוא פרמטר גדול מ־<span class="math" dir="ltr">0</span>.</p>
+        <p><b>א. (1)</b> מהו תחום ההגדרה של הפונקציה <span class="math" dir="ltr">f(x)</span>?</p>
+        <p><b>&nbsp;&nbsp;&nbsp;(2)</b> הראה כי לפונקציה <span class="math" dir="ltr">f(x)</span> אין נקודות פיתול.</p>
+        <p><b>ב. (1)</b> מהו תחום ההגדרה של פונקציית הנגזרת <span class="math" dir="ltr">f′(x)</span>?</p>
+        <p><b>&nbsp;&nbsp;&nbsp;(2)</b> הבע באמצעות <span class="math" dir="ltr">a</span> את האסימפטוטות האופקיות של פונקציית הנגזרת <span class="math" dir="ltr">f′(x)</span>.</p>
+        <p><b>&nbsp;&nbsp;&nbsp;(3)</b> מצא תחומי עלייה וירידה של פונקציית הנגזרת <span class="math" dir="ltr">f′(x)</span> (אם יש כאלה).</p>
+        <p><b>&nbsp;&nbsp;&nbsp;(4)</b> סרטט סקיצה של גרף פונקציית הנגזרת <span class="math" dir="ltr">f′(x)</span>.</p>
+        <p><b>ג.</b> השטח, המוגבל על ידי גרף פונקציית הנגזרת <span class="math" dir="ltr">f′(x)</span>, על ידי ציר ה־<span class="math" dir="ltr">x</span> ועל ידי הישר <span class="math" dir="ltr">x = −4</span>, שווה ל־<span class="math" dir="ltr">2</span>. בלי לחשב את הערך של <span class="math" dir="ltr">a</span>, חשב את הערך המספרי של <span class="math" dir="ltr">f(−4)</span> ואת הערך המספרי של <span class="math" dir="ltr">f(4)</span>.</p>
+        <p class="sim-why">למה היא דומה לשאלה 3 שלך: פונקציית שורש עם פרמטר a&gt;0, תחום הגדרה, אסימפטוטות, תחומי עלייה וירידה וסקיצה.</p>
+      </div>
+    </div>
+    ${ans(`<p><b>א. (1)</b> כל <span class="math" dir="ltr">x</span>. <b>(2)</b> הוכחה.</p>
+           <p><b>ב. (1)</b> כל <span class="math" dir="ltr">x</span>. <b>(2)</b> <span class="math" dir="ltr">y = √a</span> ו־<span class="math" dir="ltr">y = −√a</span>. <b>(3)</b> <span class="math" dir="ltr">f′(x)</span> עולה בכל <span class="math" dir="ltr">x</span>; אין תחום ירידה.</p>
+           <p><b>(4)</b> הסקיצה: גרף עולה בכל התחום, חותך את הצירים בראשית, ומתקרב לאסימפטוטות <span class="math" dir="ltr">y = ±√a</span>.</p>
+           <p><b>ג.</b> <span class="math" dir="ltr">f(−4) = 5</span> ו־<span class="math" dir="ltr">f(4) = 5</span>.</p>`)}
+  </section>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-sim]"); if(!b) return;
+  if(b.getAttribute("data-sim") === "answers"){ simState.showAns = !simState.showAns; render(); }
 });
 
 /* ---------- Events ---------- */
